@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Register - APEX Intelligence{% endblock %}
+{% block content %}
+<div class="auth-page">
+    <div class="auth-container">
+        <div class="auth-visual">
+            <div class="visual-grid"></div>
+            <div class="visual-text">
+                <h1>Transform<br>Your<br>Business</h1>
+            </div>
+        </div>
+        <div class="auth-form-wrap">
+            <div class="auth-header">
+                <div class="brand">
+                    <a href="{{ url_for('landing') }}" style="text-decoration: none;">
+    <span class="brand-apex">APEX</span>
+    <span class="brand-sub">Intelligence</span>
+</a>
+                </div>
+                <p class="auth-tagline">Start Your Financial Journey</p>
+            </div>
+            <form method="POST" class="form">
+                <div class="form-field">
+                    <label>Company Name</label>
+                    <input type="text" name="company_name" required>
+                </div>
+                <div class="form-field">
+                    <label>Email Address</label>
+                    <input type="email" name="email" required autocomplete="email">
+                </div>
+                <div class="form-field">
+                    <label>Password</label>
+                    <input type="password" name="password" required minlength="6" autocomplete="new-password">
+                </div>
+                <button type="submit" class="btn btn-primary btn-large">Create Account</button>
+            </form>
+            <div class="auth-footer">
+                <p>Already have an account? <a href="{{ url_for('login') }}">Login</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

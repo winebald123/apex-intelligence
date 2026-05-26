@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Upload - APEX Intelligence{% endblock %}
+{% block content %}
+<div class="page">
+    <header class="page-header">
+        <div>
+            <h1 class="page-title">Upload Transactions</h1>
+            <p class="page-subtitle">Universal CSV Processing</p>
+        </div>
+    </header>
+
+    <div class="grid-2">
+        <div class="panel">
+            <div class="panel-body">
+                <form method="POST" enctype="multipart/form-data" id="uploadForm">
+                    <div class="upload-zone" id="uploadZone">
+                        <svg class="upload-icon" width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                        </svg>
+                        <h3>Drop CSV File Here</h3>
+                        <p>or click to browse</p>
+                        <input type="file" name="file" id="fileInput" required hidden>
+                    </div>
+                    <div id="filePreview" class="file-preview" style="display:none;">
+                        <svg class="file-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/>
+                        </svg>
+                        <div class="file-details">
+                            <div class="file-name" id="fileName"></div>
+                            <div class="file-size" id="fileSize"></div>
+                        </div>
+                        <button type="button" class="file-remove" onclick="removeFile()">×</button>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-large" id="submitBtn" disabled>
+                        Process & Import
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <h3>Supported Formats</h3>
+            </div>
+            <div class="panel-body">
+                <div class="format-list">
+                    <div class="format-item">
+                        <svg class="format-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="20 6 9 17 4 12"/>
+                        </svg>
+                        <div>
+                            <strong>Bank Statements</strong>
+                            <p>Any bank format with dates and amounts</p>
+                        </div>
+                    </div>
+                    <div class="format-item">
+                        <svg class="format-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="20 6 9 17 4 12"/>
+                        </svg>
+                        <div>
+                            <strong>Accounting Software</strong>
+                            <p>QuickBooks, Xero, Sage, any format</p>
+                        </div>
+                    </div>
+                    <div class="format-item">
+                        <svg class="format-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="20 6 9 17 4 12"/>
+                        </svg>
+                        <div>
+                            <strong>Custom CSV</strong>
+                            <p>ANY CSV file - we'll figure it out</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="info-box">
+                    <strong>Universal Processing:</strong> Our intelligent parser automatically detects columns and formats. No specific format required - just upload any CSV with transaction data.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const zone = document.getElementById('uploadZone');
+const input = document.getElementById('fileInput');
+const preview = document.getElementById('filePreview');
+const submitBtn = document.getElementById('submitBtn');
+
+zone.onclick = () => input.click();
+
+zone.ondragover = (e) => {
+    e.preventDefault();
+    zone.classList.add('drag-over');
+};
+
+zone.ondragleave = () => zone.classList.remove('drag-over');
+
+zone.ondrop = (e) => {
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    if (e.dataTransfer.files.length) {
+        input.files = e.dataTransfer.files;
+        showPreview(e.dataTransfer.files[0]);
+    }
+};
+
+input.onchange = (e) => {
+    if (e.target.files.length) {
+        showPreview(e.target.files[0]);
+    }
+};
+
+function showPreview(file) {
+    document.getElementById('fileName').textContent = file.name;
+    document.getElementById('fileSize').textContent = formatBytes(file.size);
+    zone.style.display = 'none';
+    preview.style.display = 'flex';
+    submitBtn.disabled = false;
+}
+
+function removeFile() {
+    input.value = '';
+    zone.style.display = 'flex';
+    preview.style.display = 'none';
+    submitBtn.disabled = true;
+}
+
+function formatBytes(bytes) {
+    return bytes < 1024 ? bytes + ' B' : 
+           bytes < 1048576 ? (bytes / 1024).toFixed(1) + ' KB' :
+           (bytes / 1048576).toFixed(1) + ' MB';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Analytics - APEX Intelligence{% endblock %}
+{% block content %}
+<div class="page">
+    <header class="page-header">
+        <div>
+            <h1 class="page-title">Analytics</h1>
+            <p class="page-subtitle">Financial Insights</p>
+        </div>
+    </header>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h3>Monthly Cash Flow</h3>
+        </div>
+        <div class="panel-body">
+            <div class="chart-container">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="panel">
+            <div class="panel-header">
+                <h3>Income Sources</h3>
+            </div>
+            <div class="panel-body">
+                <div class="chart-container chart-sm">
+                    <canvas id="incomeChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="panel">
+            <div class="panel-header">
+                <h3>Expense Categories</h3>
+            </div>
+            <div class="panel-body">
+                <div class="chart-container chart-sm">
+                    <canvas id="expenseChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h3>Category Breakdown</h3>
+        </div>
+        <div class="panel-body">
+            {% for cat in insights.get('categories', []) %}
+            <div class="category-row">
+                <div class="category-info">
+                    <span class="category-name">{{ cat.category }}</span>
+                    <span class="category-type type-{{ cat.type }}">{{ cat.type }}</span>
+                </div>
+                <div class="category-bar">
+                    <div class="bar-fill {{ cat.type }}" style="width: {{ (cat.amount / insights.get('total_income', 1) * 100)|round(1) }}%"></div>
+                </div>
+                <div class="category-amount mono">Rs {{ "{:,.0f}".format(cat.amount) }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const monthlyData = {{ insights.get('monthly_data', [])|tojson }};
+const categories = {{ insights.get('categories', [])|tojson }};
+
+if (monthlyData.length) {
+    new Chart(document.getElementById('monthlyChart'), {
+        type: 'bar',
+        data: {
+            labels: monthlyData.map(d => d.month),
+            datasets: [{
+                label: 'Cash Flow',
+                data: monthlyData.map(d => d.amount),
+                backgroundColor: monthlyData.map(d => d.amount >= 0 ? '#10b981' : '#ef4444'),
+                borderWidth: 0,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { callback: v => 'Rs ' + v.toLocaleString() },
+                    grid: { color: '#1f2937' }
+                },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+}
+
+const income = categories.filter(c => c.type === 'income');
+if (income.length) {
+    new Chart(document.getElementById('incomeChart'), {
+        type: 'doughnut',
+        data: {
+            labels: income.map(c => c.category),
+            datasets: [{
+                data: income.map(c => c.amount),
+                backgroundColor: ['#10b981', '#06b6d4', '#8b5cf6', '#14b8a6', '#22c55e']
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+}
+
+const expenses = categories.filter(c => c.type === 'expense');
+if (expenses.length) {
+    new Chart(document.getElementById('expenseChart'), {
+        type: 'doughnut',
+        data: {
+            labels: expenses.map(c => c.category),
+            datasets: [{
+                data: expenses.map(c => c.amount),
+                backgroundColor: ['#ef4444', '#f97316', '#f59e0b', '#ec4899', '#8b5cf6', '#6366f1', '#0ea5e9']
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Transactions - APEX Intelligence{% endblock %}
+{% block content %}
+<div class="page">
+    <header class="page-header">
+        <div>
+            <h1 class="page-title">Transactions</h1>
+            <p class="page-subtitle">All Financial Data</p>
+        </div>
+    </header>
+
+    <div class="panel">
+        <div class="panel-body">
+            {% if transactions %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Type</th>
+                            <th class="text-right">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in transactions %}
+                        <tr>
+                            <td class="mono">{{ t.date.strftime('%d/%m/%Y') }}</td>
+                            <td>{{ t.description[:80] }}{% if t.description|length > 80 %}...{% endif %}</td>
+                            <td><span class="badge badge-{{ t.transaction_type }}">{{ t.category }}</span></td>
+                            <td><span class="type-badge type-{{ t.transaction_type }}">{{ t.transaction_type }}</span></td>
+                            <td class="text-right mono {% if t.transaction_type == 'income' %}positive{% else %}negative{% endif %}">
+                                Rs {{ "{:,.2f}".format(t.amount) }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if pagination.pages > 1 %}
+            <div class="pagination">
+                {% if pagination.has_prev %}
+                <a href="{{ url_for('transactions', page=pagination.prev_num) }}" class="btn btn-outline">Previous</a>
+                {% endif %}
+                <span class="pagination-info">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+                {% if pagination.has_next %}
+                <a href="{{ url_for('transactions', page=pagination.next_num) }}" class="btn btn-outline">Next</a>
+                {% endif %}
+            </div>
+            {% endif %}
+            {% else %}
+            <div class="empty empty-large">
+                <svg class="empty-icon" width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/>
+                </svg>
+                <h3>No Transactions</h3>
+                <p>Upload your first CSV file to get started</p>
+                <a href="{{ url_for('upload') }}" class="btn btn-primary">Upload CSV</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

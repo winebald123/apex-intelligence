@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Forecast - APEX Intelligence{% endblock %}
+{% block content %}
+<div class="page">
+    <header class="page-header">
+        <div>
+            <h1 class="page-title">Cash Flow Forecast</h1>
+            <p class="page-subtitle">AI-Powered Predictions</p>
+        </div>
+        <div class="header-actions">
+            <select class="select-input" onchange="window.location='?months='+this.value">
+                <option value="3" {% if months == 3 %}selected{% endif %}>3 Months</option>
+                <option value="6" {% if months == 6 %}selected{% endif %}>6 Months</option>
+                <option value="12" {% if months == 12 %}selected{% endif %}>12 Months</option>
+            </select>
+        </div>
+    </header>
+
+    <div class="panel">
+        <div class="panel-body">
+            <div class="chart-container">
+                <canvas id="forecastChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h3>Predictions</h3>
+        </div>
+        <div class="panel-body">
+            <div class="forecast-list">
+                {% for f in forecast %}
+                <div class="forecast-item">
+                    <div class="forecast-month">{{ f.month }}</div>
+                    <div class="forecast-bar">
+                        <div class="bar-fill {{ 'positive' if f.predicted >= 0 else 'negative' }}" 
+                             style="width: {{ f.confidence }}%"></div>
+                    </div>
+                    <div class="forecast-amount mono {% if f.predicted >= 0 %}positive{% else %}negative{% endif %}">
+                        Rs {{ "{:,.0f}".format(f.predicted) }}
+                    </div>
+                    <div class="forecast-confidence">{{ f.confidence }}% confidence</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h3>How It Works</h3>
+        </div>
+        <div class="panel-body">
+            <div class="info-grid">
+                <div class="info-box">
+                    <svg class="info-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    <h4>Pattern Analysis</h4>
+                    <p>Analyzes historical patterns and trends in your transaction data</p>
+                </div>
+                <div class="info-box">
+                    <svg class="info-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                    </svg>
+                    <h4>Trend Detection</h4>
+                    <p>Identifies seasonal patterns and growth trajectories</p>
+                </div>
+                <div class="info-box">
+                    <svg class="info-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    <h4>Confidence Scoring</h4>
+                    <p>Each prediction includes accuracy estimates based on data quality</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const forecast = {{ forecast|tojson }};
+
+new Chart(document.getElementById('forecastChart'), {
+    type: 'line',
+    data: {
+        labels: forecast.map(f => f.month),
+        datasets: [{
+            label: 'Predicted Cash Flow',
+            data: forecast.map(f => f.predicted),
+            borderColor: '#8b5cf6',
+            backgroundColor: 'rgba(139, 92, 246, 0.1)',
+            borderWidth: 3,
+            fill: true,
+            tension: 0.4,
+            pointRadius: 5,
+            pointHoverRadius: 7
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                callbacks: {
+                    label: (ctx) => [
+                        'Predicted: Rs ' + ctx.parsed.y.toLocaleString(),
+                        'Confidence: ' + forecast[ctx.dataIndex].confidence + '%'
+                    ]
+                }
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: { callback: v => 'Rs ' + v.toLocaleString() },
+                grid: { color: '#1f2937' }
+            },
+            x: { grid: { display: false } }
+        }
+    }
+});
+</script>
+{% endblock %}

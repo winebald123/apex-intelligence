@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}APEX Intelligence{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Work+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    {% if session.user_id %}
+    <nav class="topbar">
+        <div class="topbar-inner">
+            <a href="{{ url_for('dashboard') }}" class="brand">
+                <span class="brand-apex">APEX</span>
+                <span class="brand-sub">Intelligence</span>
+            </a>
+            <button class="hamburger" id="dashboardHamburger" aria-label="Menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <div class="nav-links" id="dashboardNav">
+                <a href="{{ url_for('dashboard') }}" class="nav-item">Dashboard</a>
+                <a href="{{ url_for('transactions') }}" class="nav-item">Transactions</a>
+                <a href="{{ url_for('analytics') }}" class="nav-item">Analytics</a>
+                <a href="{{ url_for('forecast') }}" class="nav-item">Forecast</a>
+                <a href="{{ url_for('upload') }}" class="nav-item">Upload</a>
+                <a href="{{ url_for('logout') }}" class="nav-item nav-logout">Exit</a>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="alerts">
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">
+            {{ message }}
+            <button class="alert-close" onclick="this.parentElement.remove()">×</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        const dashboardHamburger = document.getElementById('dashboardHamburger');
+        const dashboardNav = document.getElementById('dashboardNav');
+        
+        if (dashboardHamburger && dashboardNav) {
+            dashboardHamburger.addEventListener('click', () => {
+                dashboardNav.classList.toggle('active');
+                dashboardHamburger.classList.toggle('active');
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!dashboardHamburger.contains(e.target) && !dashboardNav.contains(e.target)) {
+                    dashboardNav.classList.remove('active');
+                    dashboardHamburger.classList.remove('active');
+                }
+            });
+        }
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
